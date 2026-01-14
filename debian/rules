@@ -1,0 +1,59 @@
+#!/usr/bin/make -f
+# See debhelper(7) (uncomment to enable)
+# output every command that modifies files on the build system.
+#export DH_VERBOSE = 1
+
+DEB_HOST_ARCH := $(shell dpkg-architecture -qDEB_HOST_ARCH)
+
+# System identifier (can be overridden via environment variable)
+DEB_SYSTEM_ID ?= kylinv11
+DEB_REVISION ?= 20
+
+# Build directory
+BUILD_DIR = build
+
+# see FEATURE AREAS in dpkg-buildflags(1)
+export DEB_BUILD_MAINT_OPTIONS = hardening=-all
+
+%:
+	dh $@
+
+# Configure rocm-cmake
+override_dh_auto_configure:
+	mkdir -p $(BUILD_DIR)
+	cd $(BUILD_DIR) && cmake $(CURDIR) \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/opt/rocm-7.1.0
+
+# Build rocm-cmake
+override_dh_auto_build:
+	cmake --build $(BUILD_DIR) -j $(shell nproc)
+
+override_dh_auto_test:
+	true
+
+# Install all components to debian/tmp
+override_dh_auto_install:
+	cd $(BUILD_DIR) && DESTDIR=$(CURDIR)/debian/tmp cmake --install .
+
+# Set package versions
+override_dh_gencontrol:
+	mkdir -p debian/tmp/DEBIAN
+	dpkg-gencontrol -procm-cmake7.1.0 -v0.14.0-$(DEB_REVISION)~$(DEB_SYSTEM_ID)
+
+	# Add Release field for rocm-cmake7.1.0
+	if [ -f debian/rocm-cmake7.1.0/DEBIAN/control ]; then \
+		sed -i "/^Version:/a Release:    $(DEB_REVISION)~$(DEB_SYSTEM_ID)" debian/rocm-cmake7.1.0/DEBIAN/control; \
+	fi
+	dh_gencontrol
+
+override_dh_shlibdeps:
+	dh_shlibdeps
+
+override_dh_strip:
+	dh_strip
+
+clean:
+	rm -rf $(BUILD_DIR)
+	dh_clean
+
