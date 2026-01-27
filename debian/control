@@ -8,7 +8,7 @@ Standards-Version: 4.6.2
 Homepage: https://github.com/ROCm/rocm-cmake
 
 Package: rocm-cmake7.1.0
-Architecture: all
+Architecture: amd64
 Section: devel
 Priority: optional
 Depends: cmake (>= 3.6)

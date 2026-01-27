@@ -1,4 +1,4 @@
-rocm-cmake7.1.0 (0.14.0-20~kylinv11) unstable; urgency=medium
+rocm-cmake7.1.0 (0.14.0-26~kylinv11) unstable; urgency=medium
 
   * Initial Debian package build for ROCm CMake
   * Includes: rocm-cmake7.1.0
